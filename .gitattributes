@@ -1,0 +1,2 @@
+# Preserve reproducible harness bytes when cloning on Windows.
+* text=auto eol=lf
