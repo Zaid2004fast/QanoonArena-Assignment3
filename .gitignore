@@ -17,3 +17,6 @@ harness/corpus/*.jsonl
 .env
 .env.*
 results/G00_*
+
+# Local smoke outputs; accepted_smoke.json remains trackable
+results/*_smoke_*

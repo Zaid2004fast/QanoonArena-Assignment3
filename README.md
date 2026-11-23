@@ -1,6 +1,6 @@
 # QanoonArena starter kit — AI-4016 Assignment 3
 
-## This group's setup: M3 + A2
+## Group G19 setup: M3 + A2
 
 Required versions: **M0+A0, M3+A0, M0+A2, M3+A2**, each with seeds
 **13, 42, 2026**. M3 is a TODO in `agent/memory/m3_temporal.py`.
@@ -11,20 +11,19 @@ Windows commands, from this directory (activation is optional):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m harness.evaluate --group G00 --memory M0 --adapter A0 --split smoke --backend mock
-.\.venv\Scripts\python.exe -m harness.trace_export --group G00 --split smoke
+.\.venv\Scripts\python.exe -m harness.evaluate --group G19 --memory M0 --adapter A0 --split smoke --backend mock
+.\.venv\Scripts\python.exe -m harness.trace_export --group G19 --split smoke
 ```
 
-G00 is only a setup placeholder; use the instructor-assigned ID for actual work.
-Mock results are not valid submission results and `results/G00_*` is ignored.
+The instructor-assigned group ID is G19.
+Mock results are not valid submission results and smoke-run outputs are ignored by Git.
 Training and real-model evaluation remain to be done using the supplied Colab
 notebook and the `hf` backend. Model weights are not installed during setup.
 
 Keep the GitHub repository private. Course-only corpus files are excluded from Git.
 After cloning (including in Colab), copy `statutes.jsonl` and `judgments.jsonl`
 from the instructor ZIP into `harness/corpus/`, unchanged. GitHub Actions also
-needs private corpus provisioning before its evaluation can run. Set QA_GROUP
-to the assigned group ID and QA_MEMORY to M3 after implementing M3.
+needs private corpus provisioning before its evaluation can run. QA_GROUP is G19. Set QA_MEMORY to M3 after implementing M3.
 
 Step 1 is due **24 November 2026**: ten conversations (two per T1-T5) and ten
 peer reviews. Secret questions release **28 November** for 48 hours. Final
@@ -95,7 +94,7 @@ pip install -r requirements.txt
 Check that everything works, with no model and no GPU:
 
 ```bash
-python -m harness.evaluate --group G00 --memory M0 --adapter A0 --split smoke --backend mock
+python -m harness.evaluate --group G19 --memory M0 --adapter A0 --split smoke --backend mock
 ```
 
 You should see a score table. The mock backend only proves the pipeline runs; never
