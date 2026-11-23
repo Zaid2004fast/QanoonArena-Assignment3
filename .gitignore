@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv/
+traces/
+submission/
+adapters/
+outputs/
+data_sft*.jsonl
+*.dpo_seed.jsonl
+.ipynb_checkpoints/
+report/*.aux
+report/*.log
+report/*.out
+
+# Course-only corpus, credentials, and setup-only mock results
+harness/corpus/*.jsonl
+.env
+.env.*
+results/G00_*
