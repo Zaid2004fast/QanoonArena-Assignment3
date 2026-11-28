@@ -1,0 +1,220 @@
+% =====================================================================
+% QanoonArena - AI-4016 Assignment 3 - Step 6 paper section, group G19
+% Build:  python scripts/make_report_tables.py --group G19   (tables from results/)
+%         cd report && pdflatex section.tex && pdflatex section.tex
+% Every number table is \input from report/generated/, written from the unchanged results files.
+% =====================================================================
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}          % Times
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\emergencystretch=3em
+
+% ---- fill these in ---------------------------------------------------
+\newcommand{\groupid}{G19}
+\newcommand{\memtype}{M3 (temporal graph memory)}
+\newcommand{\traintype}{A2 (QLoRA SFT + DPO)}
+\newcommand{\members}{Zaid Bin Umer, Syed Muhammad Hassan, \todo{third member}}
+% ----------------------------------------------------------------------
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% primitive \input, which stays expandable inside a tabular (LaTeX's \input is robust since 2020)
+\makeatletter\newcommand{\tablerows}[1]{\@@input #1 }\makeatother
+\IfFileExists{generated/numbers.tex}{\input{generated/numbers.tex}}{}
+\newcommand{\gen}[1]{\IfFileExists{generated/#1}{\input{generated/#1}}{\todo{run scripts/make\_report\_tables.py}}}
+
+\title{QanoonArena: \memtype{} with \traintype{}\\[2pt]\large Group \groupid{}}
+\author{\members}
+\date{AI-4016 Agentic AI, Fall 2026, FAST-NUCES Islamabad}
+
+\begin{document}
+\maketitle
+
+\section{Method}
+\label{sec:\groupid-method}
+
+\subsection{Memory}
+Each conversation is a small typed graph kept in process memory and cleared before every session
+(\texttt{agent/memory/m3\_temporal.py}). A \emph{matter} node links to the user's topic
+(\texttt{about}), dated events (\texttt{occurred\_on}), reference dates the user wants to compare
+against (\texttt{marked}), cases (\texttt{refers\_to}), parties, fact sentences (\texttt{states}),
+legal-concept tags, and statute sections (\texttt{concerns}). Each section links to its
+\emph{amendment} nodes (\texttt{amended\_by}), taken from the official notes in the corpus metadata
+and dated with the latest year each note mentions. Every edge stores the turn it was written in
+and a validity flag.
+
+\textbf{Write} (after each answer). Only what the user states is written: sections (the Act is
+resolved from the same sentence, else from the last Act named), dates in four formats normalised
+to ISO and typed by the words around them, case names and numbers, the matter topic, and fact
+sentences that keep $\geq 2$ content words once their dates and law references are removed. A
+small lexicon tags lay words with statute vocabulary (\emph{owe, invoice} $\rightarrow$ debtor,
+creditor). Retrieved documents, tool outputs, the bot's prose, refusals and meta-requests are never
+written. A bot citation is written only if the citation monitor found it grounded \emph{and} its
+title shares words with the user's matter. A correction cue (\emph{sorry, actually, I meant, not X
+but Y}) makes the new date, section, topic or most similar fact sentence \emph{supersede} the old
+edge, which is kept with \texttt{valid=false} so traces show both.
+
+\textbf{Read} (before each answer). Lines are ranked by priority and added until the 768-token
+budget is full: (0)~warnings for sections or Acts not in the corpus; (1)~the section under
+discussion with its most recent amendment and whether that year is before or after the user's
+date, the topic, dates and corrections; (2)~cases and early facts; (3)~other sections and legal
+terms; (4)~older amendment notes and remaining facts. The retrieval hint adds, only from earlier
+turns and only if the new message names no section or case itself, ``section~$n$~Act'' for the
+section under discussion (this triggers the fixed retriever's section boost), the topic, the case
+reference, or for a free-form story its legal terms and corrected/opening facts.
+Measured without any model, the gold document reaches the prompt for 20/20 T3 and 20/20 T4 dev
+turns with M3, against 0/20 and 0/20 with the M0 window (train: 192/199 and 307/307), at about
+41 memory tokens per turn.
+
+\subsection{Training}
+SFT data: 1851 examples from \texttt{harness.build\_sft\_data} on the train split (T1~800,
+T2~358, T3~199, T4~307, T5~187), in the bot's exact prompt format with the M0 window;
+\texttt{harness.leakage\_check} reports no overlap for both the SFT and the DPO file.
+QLoRA on the 4-bit base model (r~16, $\alpha$~32, dropout~0.05, all attention and MLP
+projections), 2 epochs, learning rate $2\cdot10^{-4}$, max length 2048, completion-only loss,
+seed 13. DPO then trains the SFT adapter for 1 epoch ($\beta=0.1$, learning rate
+$5\cdot10^{-5}$) on 1851 pairs from \texttt{training/make\_dpo\_pairs.py}. The chosen reply is the
+gold answer. Each rejected reply is a hard negative aimed at one error code: a different document
+from the same prompt (801, E5), a false refusal (289, E7), an older amendment year for T4 (192,
+E2), a neighbouring unretrieved section (167, E5), a confident answer to an unanswerable T5 (165,
+E6), the right content as prose instead of JSON (155, E8), and a swapped court outcome for T2 (82,
+E5). Adapter: \todo{Hugging Face link and adapter hash}. GPU \todo{\texttt{gpu}}, training time
+\todo{minutes}, \todo{GPU-hours} GPU-hours.
+
+\subsection{Citation monitor}
+\texttt{agent/cite\_check.py} (i)~\emph{normalises} near-miss ids (``PPC 302'', ``section 59 of the
+Contract Act'') to real ids; (ii)~\emph{drops} citations that do not exist or that the bot did not
+see this turn (retrieved or in memory), logging them as \texttt{dropped}; and (iii)~\emph{recovers} a
+section the answer names in its own text if it was retrieved. It never blocks an answer: an
+ungrounded citation next to a correct answer is a citation error, not a reason to turn a right
+answer into a refusal. Dropped citations never enter memory.
+
+\section{Results}
+\label{sec:\groupid-results}
+
+Table~\ref{tab:\groupid-main} gives the four versions on the practice set, the mean over the three
+fixed seeds, with 95\% bootstrap confidence intervals over conversations. The rows are printed by
+\texttt{python -m harness.summarize -{}-group \groupid{} -{}-split dev -{}-latex}.
+
+\begin{table}[h]
+\centering\small
+\caption{Four versions of group \groupid{} on the practice set (mean of 3 seeds, 95\% CI).}
+\label{tab:\groupid-main}
+\begin{tabular}{lcccccr}
+\toprule
+Version & Score & Accuracy & Citation F1 & Abstain F1 & Memory recall & Tokens/turn \\
+\midrule
+\tablerows{generated/main_dev.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Effects.} \gen{effects_dev.tex} \todo{One sentence each: do memory and training add up,
+overlap or interfere? Write after the numbers are in.}
+
+\begin{table}[h]
+\centering\small
+\caption{The same four versions on the secret test (mean of 3 seeds, 95\% CI).}
+\label{tab:\groupid-test}
+\begin{tabular}{lcccccr}
+\toprule
+Version & Score & Accuracy & Citation F1 & Abstain F1 & Memory recall & Tokens/turn \\
+\midrule
+\tablerows{generated/main_test.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Ablation inside the memory variant (practice set, M3+A2, seed 13; efficiency against the
+same M0+A0 run).}
+\label{tab:\groupid-ablation}
+\begin{tabular}{lcccc}
+\toprule
+Setting & Score & Memory recall & Memory tokens & Tokens/turn \\
+\midrule
+\tablerows{generated/ablation.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Cost of each version (practice set, mean of 3 seeds).}
+\label{tab:\groupid-cost}
+\begin{tabular}{lcccc}
+\toprule
+Version & Latency p50 (ms) & Latency p95 (ms) & Tokens/turn & Training GPU-hours \\
+\midrule
+\tablerows{generated/cost.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Analysis}
+\label{sec:\groupid-analysis}
+
+\begin{table}[h]
+\centering\small
+\caption{Labelled failures per version (codes E1 to E8, from \texttt{ERRORS.csv}).}
+\label{tab:\groupid-errors}
+\begin{tabular}{lccccccccc}
+\toprule
+Version & E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 & Total \\
+\midrule
+\tablerows{generated/errors.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\IfFileExists{figures/dashboard_dev.png}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figures/dashboard_dev.png}
+\caption{Dashboard: the four versions on score (95\% CI), tokens, latency, ungrounded citations,
+memory recall and accuracy per type (\texttt{scripts/dashboard.py}).}
+\end{figure}}{}
+
+\todo{What the interaction and the failure counts tell you. Expected from the design: M3 should remove
+almost all E3 on T3/T4 (the M0 window cannot see turn 1), and A2 should reduce E8 and E5.}
+
+\paragraph{Success trace.} \todo{Copy from the M3+A2 trace for G19-T4-02 or a dev T4 session:
+memory\_write of turn 1 (\texttt{concerns PPC-509}, \texttt{marked 2009-12-31}), the memory\_read
+law timeline (``2010 change is AFTER the user's date''), retrieval of PPC-509, and the cited answer.}
+
+\paragraph{Failure trace.} \todo{Copy a real failure from ERRORS.csv. Candidate from the model-free
+analysis: TRN-style T3 ``matter about extortion'', where memory keeps the topic but BM25 ranks
+PPC-384--390 above the definition PPC-383 (E1, not E3).}
+
+\section{Limitations and ethics}
+The bot is a student prototype and must not be used as legal advice. Every answer shows the course
+disclaimer. Its knowledge is limited to seven Acts and 201 Sindh High Court judgments, so it cannot
+see later amendments, other statutes (it does not have the Code of Criminal Procedure that most FIR
+questions need), or other courts. M3 extracts facts with rules (regular expressions and a small
+lexicon): it misses corrections phrased without a cue word, resolves a bare ``section~5'' to the last
+Act named, and reads numeric dates day-first. Wrong facts in memory are hard for a lay user to spot.
+For that reason memory never stores the bot's own prose, and the ``before/after'' line compares
+\emph{years} only: an amendment made in the same year as the user's date is reported as such, not
+resolved. The amendment year is the latest year a note mentions, which can differ from the date the
+change came into force (notes such as ``with effect from 14 October 1955''). All runs use one 4-bit
+model and BM25 with $k=5$, so the effects we report may not hold for larger models or dense
+retrieval. Deviations from the fixed controls: none (see \texttt{DEVIATIONS.md}).
+
+\section*{Contributions}
+\begin{itemize}[leftmargin=*,nosep]
+\item \todo{Zaid Bin Umer: what they built, ran and wrote.}
+\item \todo{Syed Muhammad Hassan: ...}
+\item \todo{Third member: ...}
+\end{itemize}
+
+\appendix
+\section{Appendix}
+Prompt hash and corpus hash are in every run manifest (\texttt{results/*.json}). Reproduce everything:
+\texttt{notebooks/finetune\_qlora.ipynb}, then \texttt{notebooks/run\_experiments.ipynb}, then
+\texttt{python scripts/make\_report\_tables.py -{}-group G19}.
+
+\end{document}
