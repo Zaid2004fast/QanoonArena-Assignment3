@@ -41,14 +41,18 @@ def stem(group, config, split, seed):
     return f"{group}_{config}_{split}_s{seed}"
 
 
+EXPECTED = {"n": None}   # sessions in the question file; a shorter run (e.g. --limit 10) is not "done"
+
+
 def done(group, config, split, seed) -> bool:
     fp = ROOT / "results" / f"{stem(group, config, split, seed)}.json"
     if not fp.exists():
         return False
     try:
-        return json.loads(fp.read_text()).get("n_sessions", 0) > 0
+        n = json.loads(fp.read_text()).get("n_sessions", 0)
     except json.JSONDecodeError:
         return False
+    return n > 0 and (EXPECTED["n"] is None or n >= EXPECTED["n"])
 
 
 def sync(dst: str | None):
@@ -104,6 +108,8 @@ def main(argv=None):
         sys.exit("A trained version needs --adapter-path (or QA_ADAPTER_PATH).")
     seeds = cfg["seeds"] if a.seeds == "all" else [int(s) for s in a.seeds.split(",")]
 
+    from harness.evaluate import load_sessions
+    EXPECTED["n"] = a.limit or len(load_sessions(a.split, a.questions, cfg))
     failures = []
     if a.ablation:
         for seed in [int(s) for s in a.ablation_seeds.split(",")]:
