@@ -1,40 +1,46 @@
 # QanoonArena starter kit — AI-4016 Assignment 3
 
-## Group G19 setup: M3 + A2
+## Group G19: M3 (temporal graph memory) + A2 (QLoRA SFT + DPO)
 
-Required versions: **M0+A0, M3+A0, M0+A2, M3+A2**, each with seeds
-**13, 42, 2026**. M3 is a TODO in `agent/memory/m3_temporal.py`.
-A2 requires QLoRA SFT followed by DPO on correct/wrong citation pairs.
-Keep `harness/` unchanged. Use only the instructor's documents and training data.
+Versions: **V1 M0+A0, V2 M3+A0, V3 M0+A2, V4 M3+A2**, seeds **13, 42, 2026**. `harness/` is unchanged
+(checked by CI). Course data: private repository, shared only with course staff.
 
-Windows commands, from this directory (activation is optional):
+| Deliverable | Where | Status |
+| --- | --- | --- |
+| Step 1 questions / peer review | `contrib/G19.jsonl`, `review/G19.csv` | done (checker: OK) |
+| M3 memory (read + write nodes) | `agent/memory/m3_temporal.py`, rules in `MEMORY.md` | done, 18 unit tests in `tests/` |
+| Citation monitor | `agent/cite_check.py` (normalise, drop ungrounded, recover) | done |
+| Automatic test | `.github/workflows/regression.yml` (unit tests + mock smoke gate), `scripts/pre-push` (real model) | done |
+| A2 training data and pairs | `harness.build_sft_data` (1851) + `training/make_dpo_pairs.py` (1851 hard negatives), leakage OK | done |
+| Adapter + `MODEL_CARD.md` | `notebooks/finetune_qlora.ipynb` → Hugging Face | **needs a GPU run** |
+| results/ (4 versions × 3 seeds, dev + secret test), trace bundle | `notebooks/run_experiments.ipynb` | **needs GPU runs** |
+| Dashboard | `scripts/dashboard.py` → `report/figures/dashboard_*.png` | script done, needs results |
+| `ERRORS.csv` (60 labels) | `scripts/label_errors.py` proposes, a member confirms | needs results |
+| Report | `report/section.tex` + `.pdf`, tables from `scripts/make_report_tables.py` | method written; results pending |
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m harness.evaluate --group G19 --memory M0 --adapter A0 --split smoke --backend mock
-.\.venv\Scripts\python.exe -m harness.trace_export --group G19 --split smoke
+Model-free check of the memory (gold document reaches the prompt; `MEMORY.md`): dev T3 **0/20 → 20/20**,
+T4 **0/20 → 20/20** from M0 to M3, about 41 memory tokens per turn.
+
+### Finishing the GPU part (Colab T4)
+1. `notebooks/finetune_qlora.ipynb`: trains SFT then DPO, writes `results/training/G19_A2_training.json`
+   and the loss plots, uploads the adapter to Hugging Face (set `HF_REPO`; keep it public or add the TA).
+2. `notebooks/run_experiments.ipynb`: set `ADAPTER_PATH` to that Hugging Face id. Runs are resumable and
+   synced to Drive after each run; members can split `CONFIGS` / `SEEDS` across Colab accounts.
+   Put `secret_test_questions.jsonl` in `MyDrive/qanoonarena/` for the test cell.
+3. Back on a laptop: copy `G19_outputs/results/*` into `results/` (unchanged), confirm 60 rows of
+   `ERRORS_candidates.csv` into `ERRORS.csv`, then
+   `python scripts/make_report_tables.py --group G19 && cd report && pdflatex section.tex && pdflatex section.tex`,
+   fill the red TODOs (effects sentence, two traces, contributions) and the PENDING rows of `MODEL_CARD.md`.
+
+Local check without a GPU (Windows or Linux):
+```bash
+pip install -r requirements.txt pytest
+cp course_data/corpus/*.jsonl harness/corpus/
+python -m pytest -q tests
+python -m harness.smoke --group G19 --memory M3 --adapter A0 --backend mock
 ```
 
-The instructor-assigned group ID is G19.
-Mock results are not valid submission results and smoke-run outputs are ignored by Git.
-Training and real-model evaluation remain to be done using the supplied Colab
-notebook and the `hf` backend. Model weights are not installed during setup.
-
-Keep the GitHub repository private. Course-only corpus files are excluded from Git.
-After cloning (including in Colab), copy `statutes.jsonl` and `judgments.jsonl`
-from the instructor ZIP into `harness/corpus/`, unchanged. GitHub Actions also
-needs private corpus provisioning before its evaluation can run. QA_GROUP is G19. Set QA_MEMORY to M3 after implementing M3.
-
-Step 1 is due **24 November 2026**: ten conversations (two per T1-T5) and ten
-peer reviews. Secret questions release **28 November** for 48 hours. Final
-submission is **30 November 2026, 11:59 PM**. Follow the full checklist below.
-The four-version experiments require three seeds on dev and secret test, one
-memory ablation, costs and error bars. Monitoring requires Langfuse/Phoenix,
-a citation checker, 30-session regression checks, a dashboard and 60 error labels.
-The report is three pages with LaTeX source and individual contributions.
-
-The PDF's example mentions criminal procedure, but its seven-Act list includes
-civil procedure. Follow the actual supplied corpus; do not add outside documents.
+---
 
 This repository is your starting point for Assignment 3. It contains a working legal
 chatbot (the **baseline**, Version 1), the law documents, the practice questions, and
