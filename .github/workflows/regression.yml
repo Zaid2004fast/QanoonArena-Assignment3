@@ -15,8 +15,8 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     env:
-      GROUP: ${{ vars.QA_GROUP || 'G00' }}
-      MEMORY: ${{ vars.QA_MEMORY || 'M0' }}
+      GROUP: ${{ vars.QA_GROUP || 'G19' }}
+      MEMORY: ${{ vars.QA_MEMORY || 'M3' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,7 +25,11 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install (no GPU packages needed for the mock backend)
-        run: pip install "langgraph>=0.4,<2" pyyaml
+        run: pip install "langgraph>=0.4,<2" pyyaml pytest
+      - name: Restore the course corpus (tracked outside harness/ so the harness stays unchanged)
+        run: cp course_data/corpus/*.jsonl harness/corpus/
+      - name: Unit tests (M3 memory and citation monitor)
+        run: python -m pytest -q tests
       - name: Harness is unchanged
         run: |
           FIRST=$(git rev-list --max-parents=0 HEAD | tail -1)

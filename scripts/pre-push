@@ -2,8 +2,8 @@
 # Git pre-push hook: the real-model regression test (Step 4).
 # Install once:  cp scripts/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
 # Set your group and version below. Uses the hf backend unless QA_BACKEND is set.
-GROUP=${QA_GROUP:-G00}
-MEMORY=${QA_MEMORY:-M0}
+GROUP=${QA_GROUP:-G19}
+MEMORY=${QA_MEMORY:-M3}
 ADAPTER=${QA_ADAPTER:-A0}
 ARGS=""
 if [ -n "${QA_ADAPTER_PATH:-}" ]; then ARGS="--adapter-path $QA_ADAPTER_PATH"; fi

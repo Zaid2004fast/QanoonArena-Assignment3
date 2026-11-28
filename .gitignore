@@ -12,11 +12,15 @@ report/*.aux
 report/*.log
 report/*.out
 
-# Course-only corpus, credentials, and setup-only mock results
+# Working copy of the course corpus (the tracked copy is course_data/corpus/), credentials,
+# setup-only mock results and generated training data
 harness/corpus/*.jsonl
 .env
 .env.*
 results/G00_*
+data_dpo*.jsonl
+data_dpo*.stats.json
+ERRORS_candidates.csv
 
 # Local smoke outputs; accepted_smoke.json remains trackable
 results/*_smoke_*
