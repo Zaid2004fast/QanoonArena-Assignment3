@@ -208,20 +208,30 @@ def main():
         torch.cuda.empty_cache()
 
     # ---------------------------------------------------------------- DPO
+    DPO_DOC_CHARS, DPO_MAX_LEN = 2400, 1024   # DPO on a 15 GB T4: shorter DOCUMENTS block (see DEVIATIONS.md)
+    def shorten_prompt(prompt):
+        out = []
+        for m in prompt:
+            if m["role"] == "user" and "DOCUMENTS:\n" in m["content"]:
+                head, rest = m["content"].split("DOCUMENTS:\n", 1)
+                docs, sep, tail = rest.partition("\n\nMEMORY:\n")
+                m = dict(m, content=head + "DOCUMENTS:\n" + docs[:DPO_DOC_CHARS] + sep + tail)
+            out.append(m)
+        return out
     from trl import DPOConfig, DPOTrainer
     if hub_has_adapter(A2_HUB, "adapters/a2"):
         print("A2 adapter already on the Hub; skipping DPO", flush=True)
     else:
         base = load_base()
         model = PeftModel.from_pretrained(base, "adapters/a1", is_trainable=True)
-        dpo_ds = Dataset.from_list([{k: p[k] for k in ("prompt", "chosen", "rejected")} for p in pairs]).shuffle(seed=SEED)
+        dpo_ds = Dataset.from_list([{"prompt": shorten_prompt(p["prompt"]), "chosen": p["chosen"], "rejected": p["rejected"]} for p in pairs]).shuffle(seed=SEED)
         dpo_ds = dpo_ds.select(range(min(a.dpo_pairs, len(dpo_ds))))
         print(len(dpo_ds), "of", len(pairs), "preference pairs used", flush=True)
         args = make_args(DPOConfig,
             output_dir="outputs/dpo", num_train_epochs=1, learning_rate=T["dpo_learning_rate"], beta=T["dpo_beta"],
             per_device_train_batch_size=1, gradient_accumulation_steps=8, logging_steps=5, save_steps=10,
-            **hub_args(DPO_CKPT), fp16=True, bf16=False, gradient_checkpointing=True, max_length=T["max_seq_len"],
-            max_prompt_length=T["max_seq_len"] - 256, seed=SEED, report_to="none",
+            **hub_args(DPO_CKPT), fp16=True, bf16=False, gradient_checkpointing=True, max_length=DPO_MAX_LEN,
+            max_prompt_length=DPO_MAX_LEN - 128, seed=SEED, report_to="none",
             use_logits_to_keep=True)   # logits only for the answer tokens: fits a 15 GB T4
         dpo = make_trainer(DPOTrainer, model=model, ref_model=None, args=args, train_dataset=dpo_ds, processing_class=tok)
         lora_to_fp32(dpo.model)
