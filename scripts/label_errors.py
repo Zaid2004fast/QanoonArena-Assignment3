@@ -31,6 +31,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from harness.common import load_config, read_jsonl  # noqa: E402
+from harness.metrics import keywords_hit  # noqa: E402
+
+_RET = {}
+
+
+def _retriever():
+    if "r" not in _RET:
+        from harness.retriever import BM25Retriever
+        _RET["r"] = BM25Retriever()
+    return _RET["r"]
 
 SPLIT_FILES = {"dev": "dev.jsonl", "smoke": "smoke.jsonl", "example": "example_sessions.jsonl"}
 _YEAR = re.compile(r"\b(1[89]\d\d|20\d\d)\b")
@@ -98,13 +108,24 @@ def propose(row: dict, gold: dict, pred: dict, trace: dict, sess: dict) -> tuple
         if wrong:
             codes.append("E5"); notes.append(f"cited {wrong} which does not support the answer")
     if not codes and row["correct"] == "0":
-        codes.append("E1" if not gold_seen else "E5")
-        notes.append("right document in the prompt but the answer misses the gold keywords "
-                     f"{gold.get('answer_keywords')}" if gold_seen else "gold doc not in the prompt")
-    seen_codes = []
-    for c in codes:
-        if c not in seen_codes:
-            seen_codes.append(c)
+        if not gold_seen:
+            codes.append("E1"); notes.append("gold doc not in the prompt")
+        else:
+            # The right document was cited, but long judgments are split into chunks: re-run the fixed
+            # retriever with the query recorded in the trace and check whether the answer was in what it saw.
+            query = (trace.get("retrieve") or {}).get("query", "")
+            seen_text = " ".join(h.text for h in _retriever().search(query) if h.doc_id in gold_c) if query else ""
+            kws = gold.get("answer_keywords", [])
+            if query and not keywords_hit(seen_text, kws):
+                codes.append("E1"); notes.append(f"right document, but the retrieved chunks lack the answer {kws}")
+            else:
+                codes.append("E5"); notes.append(f"the cited document contains the answer {kws}; the answer contradicts it")
+    # primary code = the root cause: unreadable format, then a lost / wrong memory fact, then retrieval,
+    # then amendment, then the refusal decision, then the citation itself
+    order = ["E8", "E3", "E4", "E1", "E2", "E6", "E7", "E5"]
+    seen_codes = sorted(set(codes), key=order.index)
+    if not seen_codes:      # flagged by a metric but no real mistake (e.g. a correct answer citing gold twice)
+        return None, "", ""
     return seen_codes[0], (seen_codes[1] if len(seen_codes) > 1 else ""), "; ".join(notes)[:300]
 
 
@@ -135,6 +156,8 @@ def main(argv=None):
                 gold = sess["turns"][turn - 1]["gold"]
                 tr = traces.get((row["config"], int(row["seed"]), row["session_id"], turn), {})
                 code, sec, note = propose(row, gold, preds.get((row["session_id"], turn)), tr, sess)
+                if code is None:
+                    continue
                 cands[row["config"]].append({"config": row["config"], "seed": row["seed"], "session_id": row["session_id"],
                                              "turn": turn, "code": code, "secondary_code": sec, "note": note,
                                              "family": row["family"]})
