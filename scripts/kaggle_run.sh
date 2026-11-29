@@ -27,7 +27,8 @@ echo "=== evaluation $(date)"
 # Another machine (Colab) may be running the same evaluations from the other end (seed 13 first),
 # so refresh the results from GitHub before every run; finished runs are skipped by the runner.
 sync_results () { for i in 1 2 3; do git fetch -q origin main 2>/dev/null && git checkout -q origin/main -- results 2>/dev/null && return 0; sleep $((RANDOM % 5 + 1)); done; }
-run () { sync_results; python scripts/run_experiments.py --group $GROUP --memory M3 --adapter A2 --adapter-path "$ADAPTER" --split dev "$@"; }
+run () { sync_results; python scripts/run_experiments.py --group $GROUP --memory M3 --adapter A2 --adapter-path "$ADAPTER" --split dev "$@"
+         push "Add $GROUP Kaggle results ($*)" results; }
 ( export CUDA_VISIBLE_DEVICES=0
   run --configs M0+A2,M3+A2 --seeds 2026
   run --configs M0+A2,M3+A2 --seeds 42
