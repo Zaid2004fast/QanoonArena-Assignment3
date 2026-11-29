@@ -1,0 +1,31 @@
+{
+  "run_id": "G19_M0+A0_dev_s42_20261129-080533",
+  "group_id": "G19",
+  "config": "M0+A0",
+  "memory": "M0",
+  "adapter": "A0",
+  "seed": 42,
+  "split": "dev",
+  "config_hash": "f1c935f7080e",
+  "adapter_hash": "none",
+  "backend": "hf",
+  "prompt_hash": "20043fdea53f",
+  "corpus_hash": "6e449a2a1669",
+  "n_sessions": 100,
+  "wall_clock_s": 2459.1,
+  "python": "3.13.16",
+  "summary": {
+    "score": 64.24,
+    "accuracy": 0.66,
+    "citation_f1": 0.5883,
+    "abstain_f1": 0.6333,
+    "memory_recall": 0.325,
+    "efficiency": 1.0,
+    "tokens_per_turn": 1696.5,
+    "latency_p50_ms": 7028,
+    "latency_p95_ms": 17428,
+    "ungrounded_rate": 0,
+    "n_turns": 100
+  },
+  "warning": ""
+}
