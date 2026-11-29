@@ -24,13 +24,18 @@ push "Add $GROUP A2 training log and curves (Kaggle)" results/training report/fi
 grep -q "TRAINING DONE" logs/train.log || { echo "training did not finish; see logs/train.log"; tail -50 logs/train.log; exit 1; }
 
 echo "=== evaluation $(date)"
-run () { python scripts/run_experiments.py --group $GROUP --memory M3 --adapter A2 --adapter-path "$ADAPTER" --split dev "$@"; }
+# Another machine (Colab) may be running the same evaluations from the other end (seed 13 first),
+# so refresh the results from GitHub before every run; finished runs are skipped by the runner.
+sync_results () { for i in 1 2 3; do git fetch -q origin main 2>/dev/null && git checkout -q origin/main -- results 2>/dev/null && return 0; sleep $((RANDOM % 5 + 1)); done; }
+run () { sync_results; python scripts/run_experiments.py --group $GROUP --memory M3 --adapter A2 --adapter-path "$ADAPTER" --split dev "$@"; }
 ( export CUDA_VISIBLE_DEVICES=0
-  run --configs M0+A2,M3+A2 --seeds 13
-  run --configs M0+A2,M3+A2 --seeds 42 ) > logs/gpu0.log 2>&1 &
-( export CUDA_VISIBLE_DEVICES=1
   run --configs M0+A2,M3+A2 --seeds 2026
-  run --ablation ) > logs/gpu1.log 2>&1 &
+  run --configs M0+A2,M3+A2 --seeds 42
+  run --configs M0+A2,M3+A2 --seeds 13 ) > logs/gpu0.log 2>&1 &
+( sleep 20; export CUDA_VISIBLE_DEVICES=1
+  run --ablation
+  run --configs M3+A2,M0+A2 --seeds 42
+  run --configs M3+A2,M0+A2 --seeds 13 ) > logs/gpu1.log 2>&1 &
 wait
 grep -h -E "failed runs|complete" logs/gpu0.log logs/gpu1.log
 push "Add $GROUP dev results for M0+A2 and M3+A2 (3 seeds) and the memory ablation" results
