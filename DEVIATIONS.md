@@ -1,6 +1,6 @@
 # DEVIATIONS.md — Group G19
 
-**Changes to the fixed controls: three, both in the training budget (A2 only), forced by free-GPU limits. See the first two rows.** `harness/` and `harness/config.yaml` are byte-for-byte the
+**Changes to the fixed controls: three, all in the A2 training budget and all forced by free-GPU limits (the rows marked *training budget*).** `harness/` and `harness/config.yaml` are byte-for-byte the
 starter versions (the CI job checks this on every push). Model, corpus, retriever settings, prompt cap
 (3072), memory budget (768), decoding, training limits and the three seeds 13 / 42 / 2026 are unchanged.
 
