@@ -2,7 +2,7 @@
 langgraph>=0.4,<2
 pyyaml>=6
 torch>=2.3
-transformers>=4.51          # Qwen3 support
+transformers>=4.51,<5       # Qwen3 support; 5.x changed apply_chat_template, which the fixed harness backend relies on
 accelerate>=0.30
 peft>=0.13
 bitsandbytes>=0.43; platform_system == "Linux"
