@@ -152,6 +152,30 @@ def main():
                       target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
                       task_type="CAUSAL_LM")
 
+    # ---------------------------------------------------------------- another machine may be training
+    import datetime as dt
+
+    def last_push_minutes_ago(repo):
+        try:
+            when = api.list_repo_commits(repo)[0].created_at
+            return (dt.datetime.now(dt.timezone.utc) - when).total_seconds() / 60
+        except Exception:
+            return None
+
+    waited = 0
+    while not hub_has_adapter(A2_HUB, "adapters/a2"):
+        ages = [m for m in (last_push_minutes_ago(SFT_CKPT), last_push_minutes_ago(DPO_CKPT)) if m is not None]
+        if not ages or min(ages) > 40 or waited > 6 * 60:
+            break
+        print(f"training is active on another machine (last checkpoint {min(ages):.0f} min ago); waiting for {A2_HUB}", flush=True)
+        time.sleep(300)
+        waited += 5
+    if hub_has_adapter(A2_HUB, "adapters/a2"):
+        # the training log belongs to the machine that trained; do not overwrite it here
+        print(f"A2 adapter already on the Hub ({A2_HUB}); skipping training", flush=True)
+        print("TRAINING DONE ->", f"https://huggingface.co/{A2_HUB}", "(trained elsewhere)", flush=True)
+        return
+
     # ---------------------------------------------------------------- SFT
     from trl import SFTConfig, SFTTrainer
     if hub_has_adapter(A1_HUB, "adapters/a1"):
