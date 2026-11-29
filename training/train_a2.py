@@ -221,7 +221,8 @@ def main():
             output_dir="outputs/dpo", num_train_epochs=1, learning_rate=T["dpo_learning_rate"], beta=T["dpo_beta"],
             per_device_train_batch_size=1, gradient_accumulation_steps=8, logging_steps=5, save_steps=10,
             **hub_args(DPO_CKPT), fp16=True, bf16=False, gradient_checkpointing=True, max_length=T["max_seq_len"],
-            max_prompt_length=T["max_seq_len"] - 256, seed=SEED, report_to="none")
+            max_prompt_length=T["max_seq_len"] - 256, seed=SEED, report_to="none",
+            use_logits_to_keep=True)   # logits only for the answer tokens: fits a 15 GB T4
         dpo = make_trainer(DPOTrainer, model=model, ref_model=None, args=args, train_dataset=dpo_ds, processing_class=tok)
         lora_to_fp32(dpo.model)
         t0 = time.time()
