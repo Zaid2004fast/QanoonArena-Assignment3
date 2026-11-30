@@ -1,0 +1,31 @@
+{
+  "run_id": "G19_M3+A2_dev_s42_20261130-133627",
+  "group_id": "G19",
+  "config": "M3+A2",
+  "memory": "M3",
+  "adapter": "A2",
+  "seed": 42,
+  "split": "dev",
+  "config_hash": "f1c935f7080e",
+  "adapter_hash": "SyedMuhammadHassan/qanoonarena-G19-A2",
+  "backend": "hf",
+  "prompt_hash": "20043fdea53f",
+  "corpus_hash": "6e449a2a1669",
+  "n_sessions": 100,
+  "wall_clock_s": 2430.6,
+  "python": "3.13.16",
+  "summary": {
+    "score": 88.88,
+    "accuracy": 0.85,
+    "citation_f1": 0.8,
+    "abstain_f1": 1.0,
+    "memory_recall": 0.875,
+    "efficiency": 1.0,
+    "tokens_per_turn": 1421.7,
+    "latency_p50_ms": 8637,
+    "latency_p95_ms": 18647,
+    "ungrounded_rate": 0,
+    "n_turns": 100
+  },
+  "warning": ""
+}
