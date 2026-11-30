@@ -31,6 +31,8 @@ PY = sys.executable
 G = "G19"
 MAIN = [f"{G}_{c}_dev_s{s}" for c in ("M0+A0", "M3+A0", "M0+A2", "M3+A2") for s in (13, 42, 2026)]
 ABL = [f"{G}abl256_M3+A2_dev_s13", f"{G}ablnolaw_M3+A2_dev_s13"]
+TEST = [f"{G}_{c}_test_s{s}" for c in ("M0+A0", "M3+A0", "M0+A2", "M3+A2") for s in (13, 42, 2026)]
+WANT = MAIN + ABL
 
 
 def sh(cmd, check=False):
@@ -47,20 +49,21 @@ def sh(cmd, check=False):
 def complete(stem):
     fp = ROOT / "results" / f"{stem}.json"
     try:
-        return json.loads(fp.read_text()).get("n_sessions", 0) >= 100
+        return json.loads(fp.read_text()).get("n_sessions", 0) >= (371 if "_test_" in stem else 100)
     except Exception:
         return False
 
 
 def status():
-    have = [s for s in MAIN + ABL if complete(s)]
-    missing = [s for s in MAIN + ABL if s not in have]
+    have = [s for s in WANT if complete(s)]
+    missing = [s for s in WANT if s not in have]
     return have, missing
 
 
 def build():
     # 2. traces
     bundles = [b for b in glob.glob("submission/*.jsonl.gz") if Path(b).name not in (f"{G}_traces.jsonl.gz",)]
+    bundles += sorted(glob.glob("submission/parts/*.jsonl.gz"))    # secret-test runs (scripts/test_worker.py)
     if bundles:
         sh([PY, "scripts/import_traces.py", *bundles])
     for group in (G, f"{G}abl256", f"{G}ablnolaw"):
@@ -86,7 +89,7 @@ def build():
 
 def push(msg):
     sh("git add -A results report ERRORS.csv MODEL_CARD.md MEMORY.md")
-    sh("git add -f submission/*.jsonl.gz")
+    sh("git add -f submission/*.jsonl.gz submission/parts")
     rc, _ = sh(["git", "commit", "-q", "-m", msg])
     if rc == 0:
         for _ in range(3):
@@ -100,8 +103,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--wait", action="store_true", help="wait for all runs, then build and push")
     ap.add_argument("--push", action="store_true")
+    ap.add_argument("--with-test", action="store_true", help="also wait for the 12 secret-test runs")
     ap.add_argument("--deadline", default="14:30", help="with --wait: build anyway at this local time (HH:MM)")
     a = ap.parse_args()
+    global WANT
+    if a.with_test:
+        WANT = MAIN + ABL + TEST
     for f in glob.glob("course_data/corpus/*.jsonl"):
         if not (ROOT / "harness" / "corpus" / Path(f).name).exists():
             shutil.copy(f, "harness/corpus/")
@@ -109,15 +116,15 @@ def main():
     while True:
         sh("git pull -q --rebase origin main")
         have, missing = status()
-        print(time.strftime("%H:%M"), f"{len(have)}/{len(MAIN) + len(ABL)} runs complete; missing: {missing}", flush=True)
+        print(time.strftime("%H:%M"), f"{len(have)}/{len(WANT)} runs complete; missing: {missing}", flush=True)
         late = time.strftime("%H:%M") >= a.deadline
         if not a.wait or not missing or late:
             if not a.wait or tuple(have) != built_for:
                 build()
                 built_for = tuple(have)
                 if a.push or a.wait:
-                    push(f"Final results, traces, error labels, dashboard, tables and report ({len(have)}/14 runs)"
-                         if not missing else f"Build report from {len(have)}/14 runs")
+                    push(f"Final results, traces, error labels, dashboard, tables and report ({len(have)}/{len(WANT)} runs)"
+                         if not missing else f"Build report from {len(have)}/{len(WANT)} runs")
             if not a.wait or not missing:
                 break
         time.sleep(300)
