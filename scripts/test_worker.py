@@ -86,13 +86,13 @@ def claim_owner(stem):
     return None
 
 
-def claim_write(stem, worker, done_flag=False) -> bool:
+def claim_write(stem, worker, done_flag=False, note="") -> bool:
     for _ in range(5):
         claims_sync()
         owner = claim_owner(stem)
         if owner not in (None, worker) and not done_flag:
             return False
-        (CLAIMS / f"{stem}.json").write_text(json.dumps({"worker": worker, "t": time.time(), "done": done_flag,
+        (CLAIMS / f"{stem}.json").write_text(json.dumps({"worker": worker, "t": time.time(), "done": done_flag, "progress": note,
                                                           "when": time.strftime("%Y-%m-%d %H:%M:%S")}))
         sh(["git", "add", "-A"], cwd=CLAIMS)
         sh(["git", "commit", "-q", "-m", f"{worker}: {stem}{' done' if done_flag else ''}"], cwd=CLAIMS)
@@ -186,7 +186,7 @@ def main():
             rc = proc.poll()
             if rc is None:
                 if time.time() - hb > HEARTBEAT:
-                    claim_write(stem, a.worker)
+                    claim_write(stem, a.worker, note=progress(stem))
                     running[stem] = (proc, log, cfg, seed, time.time())
                 continue
             log.close()
