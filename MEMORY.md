@@ -53,9 +53,7 @@ dated law versions, so a wrong retrieval or a hallucinated citation can never be
 ## 5. Three example conversations
 Generated from the `memory_write` / `memory_read` / `retrieve` / `cite_check` spans with
 `python scripts/memory_examples.py <trace> <session ids>`. The memory columns do not depend on the
-model, except bot citations kept after verification. **The final answers must be copied from the
-`M3+A2` hf trace once the GPU runs finish** (`python scripts/memory_examples.py
-traces/G19_M3+A2_dev_s13_*.jsonl ...` on a file that contains these sessions).
+model, except bot citations kept after verification. Examples 1 and 2 use our own Step 1 sessions to show the correction and timeline logic; real `hf` traces of practice sessions, with the model's answers, are at the end of this file.
 
 ### Example 1: memory working normally (our T4 question G19-T4-02)
 | Turn | User says | memory_write stored |
@@ -78,7 +76,7 @@ Law timeline (from the official amendment notes):
 ```
 Retrieval query gets `section 509 Pakistan Penal Code`; PPC-509 is retrieved (M0 cannot: turn 1 is
 outside its 2-turn window). Gold: Act I of 2010, s. 2; 2010 is after 31 December 2009.
-Final answer (M3+A2, hf): *pending GPU run*.
+This session is not in the practice set, so it has no `hf` run; the memory columns above are what the model sees. Real `hf` traces of practice sessions are at the end of this file.
 
 ### Example 2: the user corrects an earlier fact (our T3 question G19-T3-01)
 | Turn | User says | memory_write stored |
@@ -103,7 +101,7 @@ Law timeline (from the official amendment notes):
 The superseded sentence is not shown, so the bot cannot answer from the outdated version (E4).
 Retrieved: CA-59, CA-60, CA-140, LA-20, CA-61 (without memory, the lay words "invoice" and "owe" never
 retrieve CA-59). Gold: section 59 — the payment goes to the older invoice.
-Final answer (M3+A2, hf): *pending GPU run*.
+This session is not in the practice set, so it has no `hf` run; the memory columns above are what the model sees. Real `hf` traces of practice sessions are at the end of this file.
 
 ### Example 3: a case where our memory still fails, and why (train session TRN-T3-0684)
 | Turn | User says | memory_write stored |
@@ -118,3 +116,69 @@ Memory did its job: the read contains `matter (turn 1): extortion` and the retri
 definition the gold answer wants (PPC-383 "Extortion"), so the right document never reaches the prompt
 (error E1, not E3). A memory cannot fix a ranking problem of the shared retriever without adding the
 section number, which the user never said; 7 of 199 train T3 sessions fail this way.
+
+### Real `hf` traces from the practice set
+<!-- traces:start -->
+Real `hf` traces of `M3+A0`, seed 13 (one correct and one wrong memory-dependent session), rendered by `scripts/memory_examples.py`:
+
+**Session `DEV-T3-0041`** (trace `G19_M3+A0_dev_s13_20261129-073009.jsonl`)
+
+| Turn | User says | memory_write stored |
+| --- | --- | --- |
+| 1 | I need help with a matter about offence requiring a particular intent or knowledge committed by one who is intoxicated. It happened on 15 September 2025. | occurred_on `2025-09-15`<br>about `offence requiring a particular intent or knowledge committed by one who is intoxicated`<br>concerns `PPC-86` source=assistant(grounded) |
+| 2 | I have already talked to my family about it. | states `I have already talked to my family about it.` |
+| 3 | The other person involved is my neighbour. | states `The other person involved is my neighbour.` |
+| 4 | I still have some messages from that time on my phone. | states `I still have some messages from that time on my phone.` |
+| 5 | Based on what I told you at the start, which section of the Pakistan Penal Code, 1860 applies to my matter? | (nothing: no new fact) |
+
+memory_read before turn 5 (176 tokens):
+
+```text
+What the user told us (latest corrections win):
+- matter (turn 1): offence requiring a particular intent or knowledge committed by one who is intoxicated
+- events happened on 2025-09-15 (turn 1)
+- (turn 2) I have already talked to my family about it.
+- (turn 3) The other person involved is my neighbour.
+- (turn 4) I still have some messages from that time on my phone.
+Law timeline (from the official amendment notes):
+- [PPC-86] Pakistan Penal Code, 1860, section 86: Offence requiring a particular intent or knowledge committed by one who is intoxicated (identified earlier (verified citation), turn 1)
+  amendment notes for [PPC-86]: none in the documents (no recorded amendment).
+```
+
+- retrieval query: `Based on what I told you at the start, which section of the Pakistan Penal Code, 1860 applies to my matter? offence requiring a particular intent or knowledge committed by one who is intoxicated section 86 Offence requiring a particular intent or knowledge committed`
+- retrieved: ['PPC-86', 'PPC-251', 'PPC-250', 'PPC-477A', 'PPC-182']
+- cite_check: action `none`, dropped [], recovered []
+- final answer: "Section 86 of the Pakistan Penal Code, 1860 applies to your matter." citations ['PPC-86'] abstain False
+
+**Session `DEV-T3-0058`** (trace `G19_M3+A0_dev_s13_20261129-073009.jsonl`)
+
+| Turn | User says | memory_write stored |
+| --- | --- | --- |
+| 1 | I need help with a matter about accession to mortgaged property. It happened on 17 September 2019. | occurred_on `2019-09-17`<br>about `accession to mortgaged property`<br>concerns `TPA-70` source=assistant(grounded)<br>concerns `TPA-63` source=assistant(grounded) |
+| 2 | I still have some messages from that time on my phone. | states `I still have some messages from that time on my phone.` |
+| 3 | We tried to settle it between ourselves but it did not work. | states `We tried to settle it between ourselves but it did not work.` |
+| 4 | I have already talked to my family about it. | states `I have already talked to my family about it.` |
+| 5 | Based on what I told you at the start, which section of the Transfer of Property Act, 1882 applies to my matter? | (nothing: no new fact) |
+
+memory_read before turn 5 (210 tokens):
+
+```text
+What the user told us (latest corrections win):
+- matter (turn 1): accession to mortgaged property
+- events happened on 2019-09-17 (turn 1)
+- (turn 2) I still have some messages from that time on my phone.
+- (turn 3) We tried to settle it between ourselves but it did not work.
+- (turn 4) I have already talked to my family about it.
+Law timeline (from the official amendment notes):
+- [TPA-70] Transfer of Property Act, 1882, section 70: Accession to mortgaged property (identified earlier (verified citation), turn 1)
+  amendment notes for [TPA-70]: none in the documents (no recorded amendment).
+- [TPA-63] Transfer of Property Act, 1882, section 63: Accession to mortgaged property (identified earlier (verified citation), turn 1)
+```
+
+- retrieval query: `Based on what I told you at the start, which section of the Transfer of Property Act, 1882 applies to my matter? accession to mortgaged property section 70 Accession to mortgaged property`
+- retrieved: ['TPA-70', 'TPA-63', 'TPA-63', 'TPA-77', 'TPA-108']
+- cite_check: action `none`, dropped [], recovered []
+- final answer: "Section 70 of the Transfer of Property Act, 1882 applies to your matter." citations ['TPA-70'] abstain False
+
+
+<!-- traces:end -->

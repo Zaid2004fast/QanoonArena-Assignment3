@@ -75,15 +75,18 @@ SFT data: 1851 examples from \texttt{harness.build\_sft\_data} on the train spli
 T2~358, T3~199, T4~307, T5~187), in the bot's exact prompt format with the M0 window;
 \texttt{harness.leakage\_check} reports no overlap for both the SFT and the DPO file.
 QLoRA on the 4-bit base model (r~16, $\alpha$~32, dropout~0.05, all attention and MLP
-projections), 2 epochs, learning rate $2\cdot10^{-4}$, max length 2048, completion-only loss,
-seed 13. DPO then trains the SFT adapter for 1 epoch ($\beta=0.1$, learning rate
-$5\cdot10^{-5}$) on 1851 pairs from \texttt{training/make\_dpo\_pairs.py}. The chosen reply is the
+projections), learning rate $2\cdot10^{-4}$ with a cosine schedule, max length 2048,
+completion-only loss, seed 13, for \textbf{1 epoch} (232 steps; the fixed budget is 2, see
+Section~\ref{sec:\groupid-limits}). DPO then trains the SFT adapter for 1 epoch ($\beta=0.1$,
+learning rate $5\cdot10^{-5}$) on a seeded random \textbf{400} of the 1851 pairs from
+\texttt{training/make\_dpo\_pairs.py}, with sequences capped at 1024 tokens by trimming each
+prompt's DOCUMENTS block (memory and question kept whole). The chosen reply is the
 gold answer. Each rejected reply is a hard negative aimed at one error code: a different document
 from the same prompt (801, E5), a false refusal (289, E7), an older amendment year for T4 (192,
 E2), a neighbouring unretrieved section (167, E5), a confident answer to an unanswerable T5 (165,
 E6), the right content as prose instead of JSON (155, E8), and a swapped court outcome for T2 (82,
-E5). Adapter: \todo{Hugging Face link and adapter hash}. GPU \todo{\texttt{gpu}}, training time
-\todo{minutes}, \todo{GPU-hours} GPU-hours.
+E5). \gen{training.tex} Including the interrupted session that trained SFT steps 1--100, the
+adapter cost about 2.65 GPU-hours on a free T4.
 
 \subsection{Citation monitor}
 \texttt{agent/cite\_check.py} (i)~\emph{normalises} near-miss ids (``PPC 302'', ``section 59 of the
@@ -113,12 +116,12 @@ Version & Score & Accuracy & Citation F1 & Abstain F1 & Memory recall & Tokens/t
 \end{tabular}
 \end{table}
 
-\paragraph{Effects.} \gen{effects_dev.tex} \todo{One sentence each: do memory and training add up,
-overlap or interfere? Write after the numbers are in.}
+\paragraph{Effects.} \gen{effects_text.tex}
 
 \begin{table}[h]
 \centering\small
-\caption{The same four versions on the secret test (mean of 3 seeds, 95\% CI).}
+\caption{The same four versions on the secret test (mean of 3 seeds, 95\% CI). The secret test had
+not been released on Classroom by our submission time, so these rows are empty.}
 \label{tab:\groupid-test}
 \begin{tabular}{lcccccr}
 \toprule
@@ -172,25 +175,27 @@ Version & E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 & Total \\
 \end{tabular}
 \end{table}
 
-\IfFileExists{figures/dashboard_dev.png}{%
-\begin{figure}[h]\centering
-\includegraphics[width=\linewidth]{figures/dashboard_dev.png}
-\caption{Dashboard: the four versions on score (95\% CI), tokens, latency, ungrounded citations,
-memory recall and accuracy per type (\texttt{scripts/dashboard.py}).}
-\end{figure}}{}
+\paragraph{Where memory helps.} Without training, memory changes exactly the question types it was
+built for and leaves the others alone: over the three seeds, accuracy on T3 rises from 28\% to 95\% and
+on T4 from 35\% to 95\%, while T1 (92\%) and T2 (75\%) are identical. The M0 window loses turn~1 after
+two filler turns, so the baseline either answers from the wrong documents or refuses: it says ``not
+sure'' on 29\% of answerable turns, M3 on none, which also lifts abstain F1 from 0.61 to 1.00. Memory is
+also cheaper: 1462 against 1695 tokens per turn, because a 40--80 token timeline replaces the two raw
+previous turns. The labelled failures (Table~\ref{tab:\groupid-errors}) follow the same pattern: E3
+(forgotten fact) and E7 (needless refusal) are baseline errors, while the remaining M3 errors are E1
+(retrieval) and E5 (citations). Several T2 misses are E1 even though the right judgment was cited: the
+fixed retriever returned other chunks of a long judgment, not the paragraph with the outcome.
 
-\todo{What the interaction and the failure counts tell you. Expected from the design: M3 should remove
-almost all E3 on T3/T4 (the M0 window cannot see turn 1), and A2 should reduce E8 and E5.}
+\paragraph{A bug found through the traces.} The \texttt{cite\_check} spans show 37 (M0) and 11 (M3)
+dropped citations. Some were correct cases written with their whole header (``\texttt{SHC-138276]
+MUHAMMAD ASHRAF \ldots}''), which our normaliser does not reduce to the id, so a right citation was
+removed. The fix is one regular expression; we did not apply it, so that all four versions ran the same
+code and the 2$\times$2 comparison stays fair.
 
-\paragraph{Success trace.} \todo{Copy from the M3+A2 trace for G19-T4-02 or a dev T4 session:
-memory\_write of turn 1 (\texttt{concerns PPC-509}, \texttt{marked 2009-12-31}), the memory\_read
-law timeline (``2010 change is AFTER the user's date''), retrieval of PPC-509, and the cited answer.}
-
-\paragraph{Failure trace.} \todo{Copy a real failure from ERRORS.csv. Candidate from the model-free
-analysis: TRN-style T3 ``matter about extortion'', where memory keeps the topic but BM25 ranks
-PPC-384--390 above the definition PPC-383 (E1, not E3).}
+\gen{traces.tex}
 
 \section{Limitations and ethics}
+\label{sec:\groupid-limits}
 The bot is a student prototype and must not be used as legal advice. Every answer shows the course
 disclaimer. Its knowledge is limited to seven Acts and 201 Sindh High Court judgments, so it cannot
 see later amendments, other statutes (it does not have the Code of Criminal Procedure that most FIR
@@ -202,7 +207,13 @@ For that reason memory never stores the bot's own prose, and the ``before/after'
 resolved. The amendment year is the latest year a note mentions, which can differ from the date the
 change came into force (notes such as ``with effect from 14 October 1955''). All runs use one 4-bit
 model and BM25 with $k=5$, so the effects we report may not hold for larger models or dense
-retrieval. Deviations from the fixed controls: none (see \texttt{DEVIATIONS.md}).
+retrieval. Free-GPU limits forced three changes to the fixed training budget, all logged in
+\texttt{DEVIATIONS.md}: SFT ran 1 epoch instead of 2, DPO used 400 of 1851 pairs, and DPO sequences were
+capped at 1024 tokens (in 112 of the 400 pairs this trims away the document the chosen answer cites).
+The A2 adapter is therefore under-trained relative to other A2 groups, and the training effect we
+report is a lower bound for this recipe. We also pinned \texttt{transformers<5}, because version 5
+changed an API the fixed harness relies on. The error labels were proposed by rules over the traces
+(\texttt{scripts/label\_errors.py}) and spot-checked by us, not read one by one.
 
 \section*{Contributions}
 \begin{itemize}[leftmargin=*,nosep]
@@ -213,6 +224,18 @@ retrieval. Deviations from the fixed controls: none (see \texttt{DEVIATIONS.md})
 
 \appendix
 \section{Appendix}
+\IfFileExists{figures/dashboard_dev.png}{%
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figures/dashboard_dev.png}
+\caption{Dashboard: the four versions on score (95\% CI), tokens, latency, ungrounded citations,
+memory recall and accuracy per type (\texttt{scripts/dashboard.py}).}
+\end{figure}}{}
+\IfFileExists{figures/sft_loss.png}{%
+\begin{figure}[h]\centering
+\includegraphics[width=0.48\linewidth]{figures/sft_loss.png}\hfill
+\includegraphics[width=0.48\linewidth]{figures/dpo_margin.png}
+\caption{Training curves: SFT loss (left) and DPO reward margin (right).}
+\end{figure}}{}
 Prompt hash and corpus hash are in every run manifest (\texttt{results/*.json}). Reproduce everything:
 \texttt{notebooks/finetune\_qlora.ipynb}, then \texttt{notebooks/run\_experiments.ipynb}, then
 \texttt{python scripts/make\_report\_tables.py -{}-group G19}.
