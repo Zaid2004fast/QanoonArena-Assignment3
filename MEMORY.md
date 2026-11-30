@@ -119,19 +119,19 @@ section number, which the user never said; 7 of 199 train T3 sessions fail this 
 
 ### Real `hf` traces from the practice set
 <!-- traces:start -->
-Real `hf` traces of `M3+A0`, seed 13 (one correct and one wrong memory-dependent session), rendered by `scripts/memory_examples.py`:
+Real `hf` traces of `M3+A2`, seed 13 (one correct and one wrong memory-dependent session), rendered by `scripts/memory_examples.py`:
 
-**Session `DEV-T3-0041`** (trace `G19_M3+A0_dev_s13_20261129-073009.jsonl`)
+**Session `DEV-T3-0041`** (trace `G19_M3+A2_dev_s13_20261130-124537.jsonl`)
 
 | Turn | User says | memory_write stored |
 | --- | --- | --- |
 | 1 | I need help with a matter about offence requiring a particular intent or knowledge committed by one who is intoxicated. It happened on 15 September 2025. | occurred_on `2025-09-15`<br>about `offence requiring a particular intent or knowledge committed by one who is intoxicated`<br>concerns `PPC-86` source=assistant(grounded) |
 | 2 | I have already talked to my family about it. | states `I have already talked to my family about it.` |
-| 3 | The other person involved is my neighbour. | states `The other person involved is my neighbour.` |
+| 3 | The other person involved is my neighbour. | states `The other person involved is my neighbour.`<br>concerns `PPC-182` source=assistant(grounded) |
 | 4 | I still have some messages from that time on my phone. | states `I still have some messages from that time on my phone.` |
 | 5 | Based on what I told you at the start, which section of the Pakistan Penal Code, 1860 applies to my matter? | (nothing: no new fact) |
 
-memory_read before turn 5 (176 tokens):
+memory_read before turn 5 (229 tokens):
 
 ```text
 What the user told us (latest corrections win):
@@ -143,24 +143,25 @@ What the user told us (latest corrections win):
 Law timeline (from the official amendment notes):
 - [PPC-86] Pakistan Penal Code, 1860, section 86: Offence requiring a particular intent or knowledge committed by one who is intoxicated (identified earlier (verified citation), turn 1)
   amendment notes for [PPC-86]: none in the documents (no recorded amendment).
+- [PPC-182] Pakistan Penal Code, 1860, section 182: False information with intent to cause public servant to use his lawful power to the injur (identified earlier (verified citation), turn 3)
 ```
 
 - retrieval query: `Based on what I told you at the start, which section of the Pakistan Penal Code, 1860 applies to my matter? offence requiring a particular intent or knowledge committed by one who is intoxicated section 86 Offence requiring a particular intent or knowledge committed`
 - retrieved: ['PPC-86', 'PPC-251', 'PPC-250', 'PPC-477A', 'PPC-182']
 - cite_check: action `none`, dropped [], recovered []
-- final answer: "Section 86 of the Pakistan Penal Code, 1860 applies to your matter." citations ['PPC-86'] abstain False
+- final answer: "Section 86 of the Pakistan Penal Code, 1860 is Offence requiring a particular intent or knowledge committed by one who is intoxicated." citations ['PPC-86'] abstain False
 
-**Session `DEV-T3-0058`** (trace `G19_M3+A0_dev_s13_20261129-073009.jsonl`)
+**Session `DEV-T3-0058`** (trace `G19_M3+A2_dev_s13_20261130-124537.jsonl`)
 
 | Turn | User says | memory_write stored |
 | --- | --- | --- |
-| 1 | I need help with a matter about accession to mortgaged property. It happened on 17 September 2019. | occurred_on `2019-09-17`<br>about `accession to mortgaged property`<br>concerns `TPA-70` source=assistant(grounded)<br>concerns `TPA-63` source=assistant(grounded) |
+| 1 | I need help with a matter about accession to mortgaged property. It happened on 17 September 2019. | occurred_on `2019-09-17`<br>about `accession to mortgaged property` |
 | 2 | I still have some messages from that time on my phone. | states `I still have some messages from that time on my phone.` |
 | 3 | We tried to settle it between ourselves but it did not work. | states `We tried to settle it between ourselves but it did not work.` |
 | 4 | I have already talked to my family about it. | states `I have already talked to my family about it.` |
-| 5 | Based on what I told you at the start, which section of the Transfer of Property Act, 1882 applies to my matter? | (nothing: no new fact) |
+| 5 | Based on what I told you at the start, which section of the Transfer of Property Act, 1882 applies to my matter? | concerns `TPA-70` source=assistant(grounded) |
 
-memory_read before turn 5 (210 tokens):
+memory_read before turn 5 (97 tokens):
 
 ```text
 What the user told us (latest corrections win):
@@ -169,16 +170,12 @@ What the user told us (latest corrections win):
 - (turn 2) I still have some messages from that time on my phone.
 - (turn 3) We tried to settle it between ourselves but it did not work.
 - (turn 4) I have already talked to my family about it.
-Law timeline (from the official amendment notes):
-- [TPA-70] Transfer of Property Act, 1882, section 70: Accession to mortgaged property (identified earlier (verified citation), turn 1)
-  amendment notes for [TPA-70]: none in the documents (no recorded amendment).
-- [TPA-63] Transfer of Property Act, 1882, section 63: Accession to mortgaged property (identified earlier (verified citation), turn 1)
 ```
 
-- retrieval query: `Based on what I told you at the start, which section of the Transfer of Property Act, 1882 applies to my matter? accession to mortgaged property section 70 Accession to mortgaged property`
-- retrieved: ['TPA-70', 'TPA-63', 'TPA-63', 'TPA-77', 'TPA-108']
+- retrieval query: `Based on what I told you at the start, which section of the Transfer of Property Act, 1882 applies to my matter? accession to mortgaged property`
+- retrieved: ['TPA-70', 'TPA-63', 'TPA-63', 'TPA-77', 'TPA-82']
 - cite_check: action `none`, dropped [], recovered []
-- final answer: "Section 70 of the Transfer of Property Act, 1882 applies to your matter." citations ['TPA-70'] abstain False
+- final answer: "Section 70 of the Transfer of Property Act, 1882 is Accession to mortgaged property." citations ['TPA-70'] abstain False
 
 
 <!-- traces:end -->

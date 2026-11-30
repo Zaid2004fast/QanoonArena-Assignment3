@@ -1,61 +1,61 @@
 config,seed,session_id,turn,code,secondary_code,note
 M0+A0,13,DEV-T1-0002,1,E5,,cited ['TPA-70'] which does not support the answer
 M0+A0,13,DEV-T1-0010,1,E1,E5,"['PPC-332'] not retrieved (got ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397']); cited ['PPC-337I', 'PPC-337G', 'PPC-337J', 'PPC-336B', 'PPC-397'] which does not support the answer"
-M0+A0,13,DEV-T2-0027,1,E5,,"the cited document contains the answer ['21', '467']; the answer contradicts it"
-M0+A0,13,DEV-T3-0043,5,E3,E7,said 'not sure' although gold exists; fact from turn(s) [1] not in the prompt; gold ['CA-173'] not retrieved; cited ['CA-17'] which does not support the answer
-M0+A0,13,DEV-T3-0047,5,E5,,cited ['SHC-122208'] which does not support the answer
-M0+A0,13,DEV-T3-0051,5,E7,,said 'not sure' although the gold doc was in the prompt
-M0+A0,13,DEV-T3-0057,4,E7,E5,"said 'not sure' although the gold doc was in the prompt; cited ['TPA-12', 'TPA-133'] which does not support the answer"
 M0+A0,13,DEV-T3-0060,5,E1,E7,said 'not sure' although gold exists; memory kept the fact but retrieval missed ['PPC-107']
 M0+A0,13,DEV-T4-0072,5,E1,E7,said 'not sure' although gold exists; memory kept the fact but retrieval missed ['TPA-65']
 M0+A0,13,DEV-T5-0091,1,E6,,answered (CPC-113) where the documents cannot answer
 M0+A0,42,DEV-T1-0010,1,E1,E5,"['PPC-332'] not retrieved (got ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397']); cited ['PPC-337I', 'PPC-337G', 'PPC-336B', 'PPC-337J', 'PPC-397'] which does not support the answer"
 M0+A0,42,DEV-T2-0023,1,E1,,"right document, but the retrieved chunks lack the answer ['17', '365']"
 M0+A0,42,DEV-T2-0027,1,E5,,"the cited document contains the answer ['21', '467']; the answer contradicts it"
-M0+A0,42,DEV-T3-0041,5,E5,,cited ['SHC-122208'] which does not support the answer
 M0+A0,42,DEV-T3-0049,4,E5,,cited ['SHC-146109'] which does not support the answer
-M0+A0,42,DEV-T3-0054,5,E3,E7,said 'not sure' although gold exists; fact from turn(s) [1] not in the prompt; gold ['PPC-124A'] not retrieved
 M0+A0,42,DEV-T3-0057,4,E7,E5,"said 'not sure' although the gold doc was in the prompt; cited ['TPA-12', 'TPA-133', 'SHC-142284'] which does not support the answer"
-M0+A0,42,DEV-T3-0060,5,E1,E5,memory kept the fact but retrieval missed ['PPC-107']; cited ['PPC-109'] which does not support the answer
-M0+A0,42,DEV-T4-0065,5,E5,,cited ['SHC-137410'] which does not support the answer
 M0+A0,42,DEV-T4-0071,5,E7,,said 'not sure' although the gold doc was in the prompt
-M0+A0,42,DEV-T4-0072,5,E1,E7,said 'not sure' although gold exists; memory kept the fact but retrieval missed ['TPA-65']
-M0+A0,42,DEV-T4-0074,4,E7,,said 'not sure' although the gold doc was in the prompt
-M0+A0,42,DEV-T4-0078,4,E2,,gave year 2007 instead of the most recent 1997
-M0+A0,2026,DEV-T1-0002,1,E5,,cited ['TPA-70'] which does not support the answer
-M0+A0,2026,DEV-T1-0010,1,E1,E5,"['PPC-332'] not retrieved (got ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397']); cited ['PPC-337I', 'PPC-337G', 'PPC-336B', 'PPC-337J', 'PPC-397'] which does not support the answer"
 M0+A0,2026,DEV-T2-0031,1,E1,,"right document, but the retrieved chunks lack the answer ['allowed']"
-M0+A0,2026,DEV-T2-0034,1,E1,,"right document, but the retrieved chunks lack the answer ['dismissed']"
 M0+A0,2026,DEV-T3-0055,5,E3,E7,said 'not sure' although gold exists; fact from turn(s) [1] not in the prompt; gold ['CPC-141'] not retrieved
-M0+A0,2026,DEV-T3-0060,5,E1,E7,said 'not sure' although gold exists; memory kept the fact but retrieval missed ['PPC-107']
 M0+A0,2026,DEV-T4-0065,5,E5,,cited ['SHC-137410'] which does not support the answer
-M0+A0,2026,DEV-T4-0072,5,E1,E7,said 'not sure' although gold exists; memory kept the fact but retrieval missed ['TPA-65']
 M0+A0,2026,DEV-T4-0078,4,E2,,gave year 2007 instead of the most recent 1997
-M0+A0,2026,DEV-T5-0091,1,E6,,answered (CPC-113) where the documents cannot answer
-M3+A0,13,DEV-T1-0002,1,E5,,cited ['TPA-70'] which does not support the answer
+M0+A2,13,DEV-T1-0002,1,E8,E5,reply was not valid JSON; cited ['TPA-70'] which does not support the answer
+M0+A2,13,DEV-T2-0030,1,E8,,reply was not valid JSON
+M0+A2,13,DEV-T2-0031,1,E1,,"right document, but the retrieved chunks lack the answer ['allowed']"
+M0+A2,13,DEV-T2-0033,1,E1,,"right document, but the retrieved chunks lack the answer ['302']"
+M0+A2,13,DEV-T3-0042,5,E1,,"right document, but the retrieved chunks lack the answer ['338E']"
+M0+A2,13,DEV-T3-0043,5,E3,,fact from turn(s) [1] not in the prompt; gold ['CA-173'] not retrieved
+M0+A2,13,DEV-T3-0060,5,E1,,"right document, but the retrieved chunks lack the answer ['107']"
+M0+A2,13,DEV-T4-0067,4,E2,,gave year 1937 instead of the most recent 2010
+M0+A2,13,DEV-T4-0068,5,E1,,memory kept the fact but retrieval missed ['PPC-400']
+M0+A2,42,DEV-T2-0033,1,E5,,the cited document contains the answer ['302']; the answer contradicts it
+M0+A2,42,DEV-T3-0042,5,E5,,the cited document contains the answer ['338E']; the answer contradicts it
+M0+A2,42,DEV-T3-0047,5,E8,E3,reply was not valid JSON; fact from turn(s) [1] not in the prompt; gold ['CA-145'] not retrieved
+M0+A2,42,DEV-T4-0078,4,E8,E2,reply was not valid JSON; gave year 1929 instead of the most recent 1997
+M0+A2,2026,DEV-T4-0066,4,E3,,fact from turn(s) [1] not in the prompt; gold ['TPA-5'] not retrieved
+M0+A2,2026,DEV-T5-0093,1,E8,,reply was not valid JSON
 M3+A0,13,DEV-T1-0010,1,E1,E5,"['PPC-332'] not retrieved (got ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397']); cited ['PPC-337I', 'PPC-337G', 'PPC-337J', 'PPC-336B', 'PPC-397'] which does not support the answer"
-M3+A0,13,DEV-T2-0023,1,E1,,"right document, but the retrieved chunks lack the answer ['17', '365']"
 M3+A0,13,DEV-T2-0027,1,E5,,"the cited document contains the answer ['21', '467']; the answer contradicts it"
 M3+A0,13,DEV-T2-0029,1,E5,,the cited document contains the answer ['382']; the answer contradicts it
-M3+A0,13,DEV-T2-0031,1,E1,,"right document, but the retrieved chunks lack the answer ['allowed']"
-M3+A0,13,DEV-T2-0033,1,E1,,"right document, but the retrieved chunks lack the answer ['302']"
 M3+A0,13,DEV-T2-0034,1,E1,,"right document, but the retrieved chunks lack the answer ['dismissed']"
 M3+A0,13,DEV-T3-0058,5,E5,,cited ['TPA-70'] which does not support the answer
 M3+A0,13,DEV-T4-0071,5,E2,,gave year 1956 instead of the most recent 1981
 M3+A0,42,DEV-T1-0002,1,E5,,cited ['TPA-70'] which does not support the answer
 M3+A0,42,DEV-T1-0010,1,E1,E5,"['PPC-332'] not retrieved (got ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397']); cited ['PPC-337I', 'PPC-337G', 'PPC-336B', 'PPC-337J', 'PPC-397'] which does not support the answer"
-M3+A0,42,DEV-T2-0023,1,E1,,"right document, but the retrieved chunks lack the answer ['17', '365']"
-M3+A0,42,DEV-T2-0027,1,E5,,"the cited document contains the answer ['21', '467']; the answer contradicts it"
-M3+A0,42,DEV-T2-0031,1,E1,,"right document, but the retrieved chunks lack the answer ['allowed']"
-M3+A0,42,DEV-T2-0033,1,E1,,"right document, but the retrieved chunks lack the answer ['302']"
-M3+A0,42,DEV-T2-0034,1,E1,,"right document, but the retrieved chunks lack the answer ['dismissed']"
 M3+A0,42,DEV-T3-0058,5,E5,,cited ['TPA-70'] which does not support the answer
 M3+A0,42,DEV-T4-0071,5,E2,,gave year 1956 instead of the most recent 1981
 M3+A0,2026,DEV-T1-0002,1,E5,,cited ['TPA-70'] which does not support the answer
 M3+A0,2026,DEV-T1-0010,1,E1,E5,"['PPC-332'] not retrieved (got ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397']); cited ['PPC-337I', 'PPC-337G', 'PPC-336B', 'PPC-337J', 'PPC-397'] which does not support the answer"
 M3+A0,2026,DEV-T2-0023,1,E1,,"right document, but the retrieved chunks lack the answer ['17', '365']"
-M3+A0,2026,DEV-T2-0031,1,E1,,"right document, but the retrieved chunks lack the answer ['allowed']"
-M3+A0,2026,DEV-T2-0033,1,E1,,"right document, but the retrieved chunks lack the answer ['302']"
 M3+A0,2026,DEV-T2-0034,1,E1,,"right document, but the retrieved chunks lack the answer ['dismissed']"
-M3+A0,2026,DEV-T3-0058,5,E5,,cited ['TPA-70'] which does not support the answer
 M3+A0,2026,DEV-T4-0071,5,E2,,gave year 1956 instead of the most recent 1981
+M3+A2,13,DEV-T1-0010,1,E8,E1,"reply was not valid JSON; ['PPC-332'] not retrieved (got ['PPC-336B', 'PPC-337G', 'PPC-337I', 'PPC-337J', 'PPC-397'])"
+M3+A2,13,DEV-T2-0031,1,E1,,"right document, but the retrieved chunks lack the answer ['allowed']"
+M3+A2,13,DEV-T2-0032,1,E8,,reply was not valid JSON
+M3+A2,13,DEV-T2-0034,1,E1,,"right document, but the retrieved chunks lack the answer ['dismissed']"
+M3+A2,13,DEV-T3-0058,5,E5,,cited ['TPA-70'] which does not support the answer
+M3+A2,13,DEV-T4-0071,5,E2,,gave year 1956 instead of the most recent 1981
+M3+A2,13,DEV-T4-0074,4,E8,,reply was not valid JSON
+M3+A2,42,DEV-T1-0016,1,E8,,reply was not valid JSON
+M3+A2,42,DEV-T2-0032,1,E8,,reply was not valid JSON
+M3+A2,42,DEV-T4-0077,4,E2,,gave year 1972 instead of the most recent 1929
+M3+A2,42,DEV-T5-0082,1,E8,,reply was not valid JSON
+M3+A2,2026,DEV-T2-0031,1,E5,,the cited document contains the answer ['allowed']; the answer contradicts it
+M3+A2,2026,DEV-T2-0033,1,E5,,the cited document contains the answer ['302']; the answer contradicts it
+M3+A2,2026,DEV-T4-0069,4,E8,,reply was not valid JSON
+M3+A2,2026,DEV-T5-0087,1,E8,,reply was not valid JSON

@@ -53,11 +53,14 @@ the model learned to prefer the gold answer over the hard negatives.
 | Version | Score | Accuracy | Citation F1 | Seeds |
 | --- | --- | --- | --- | --- |
 | M0+A0 | 63.50 | 0.650 | 0.591 | 3 |
-| M0+A2 | pending | | | 0 |
+| M0+A2 | 56.86 | 0.523 | 0.371 | 3 |
 | M3+A0 | 94.94 | 0.913 | 0.936 | 3 |
-| M3+A2 | pending | | | 0 |
+| M3+A2 | 90.43 | 0.863 | 0.817 | 3 |
 
 **Known failure cases of the trained model (from ERRORS.csv):**
 
-- pending the A2 runs
+- `M0+A2` seed 13, `DEV-T1-0002` turn 1: **E8**/E5: reply was not valid JSON; cited ['TPA-70'] which does not support the answer
+- `M0+A2` seed 13, `DEV-T2-0030` turn 1: **E8**: reply was not valid JSON
+- `M0+A2` seed 13, `DEV-T2-0031` turn 1: **E1**: right document, but the retrieved chunks lack the answer ['allowed']
+- `M0+A2` seed 13, `DEV-T2-0033` turn 1: **E1**: right document, but the retrieved chunks lack the answer ['302']
 <!-- results:end -->
