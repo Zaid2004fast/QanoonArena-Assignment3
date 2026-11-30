@@ -24,3 +24,4 @@ ERRORS_candidates.csv
 
 # Local smoke outputs; accepted_smoke.json remains trackable
 results/*_smoke_*
+worker_*.log
