@@ -1,5 +1,5 @@
 {
-  "run_id": "G19_M3+A2_dev_s13_20261130-120239",
+  "run_id": "G19_M3+A2_dev_s13_20261130-124537",
   "group_id": "G19",
   "config": "M3+A2",
   "memory": "M3",
@@ -12,7 +12,7 @@
   "prompt_hash": "20043fdea53f",
   "corpus_hash": "6e449a2a1669",
   "n_sessions": 100,
-  "wall_clock_s": 2300.6,
+  "wall_clock_s": 2101.7,
   "python": "3.13.16",
   "summary": {
     "score": 90.23,
@@ -22,8 +22,8 @@
     "memory_recall": 0.925,
     "efficiency": 1.0,
     "tokens_per_turn": 1418.9,
-    "latency_p50_ms": 8468,
-    "latency_p95_ms": 17629,
+    "latency_p50_ms": 7612,
+    "latency_p95_ms": 16413,
     "ungrounded_rate": 0,
     "n_turns": 100
   },
