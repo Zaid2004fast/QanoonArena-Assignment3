@@ -19,7 +19,7 @@
 \newcommand{\groupid}{G19}
 \newcommand{\memtype}{M3 (temporal graph memory)}
 \newcommand{\traintype}{A2 (QLoRA SFT + DPO)}
-\newcommand{\members}{Zaid Bin Umer, Syed Muhammad Hassan, \todo{third member}}
+\newcommand{\members}{Syed Muhammad Hassan (23i-0519), Saud ur Rehman (23i-0540), Zaid Bin Umar (23i-0671)}
 % ----------------------------------------------------------------------
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 % primitive \input, which stays expandable inside a tabular (LaTeX's \input is robust since 2020)
@@ -219,9 +219,19 @@ changed an API the fixed harness relies on. The error labels were proposed by ru
 
 \section*{Contributions}
 \begin{itemize}[leftmargin=*,nosep]
-\item \todo{Zaid Bin Umer: what they built, ran and wrote.}
-\item \todo{Syed Muhammad Hassan: ...}
-\item \todo{Third member: ...}
+\item \textbf{Syed Muhammad Hassan (23i-0519):} designed and implemented the M3 temporal graph memory
+(\texttt{agent/memory/m3\_temporal.py}) and the citation monitor (\texttt{agent/cite\_check.py}) with
+their unit tests; built the DPO hard-negative pairs and trained the A2 adapter (QLoRA SFT, then DPO) on
+Colab, including the checkpointing and the fixes needed to fit the free GPU; ran the M0+A0 and M3+A0
+baselines on all three seeds; wrote the experiment runner, the error labeller, the dashboard and the
+report-building scripts; and wrote this report, \texttt{MEMORY.md}, \texttt{MODEL\_CARD.md} and
+\texttt{DEVIATIONS.md}.
+\item \textbf{Saud ur Rehman (23i-0540):} reviewed another group's 10 test conversations and recorded
+accept, fix or reject decisions with reasons; completed the seed-2026 evaluations and the memory
+ablation experiments, collecting and uploading their results and traces.
+\item \textbf{Zaid Bin Umar (23i-0671):} set up the starter kit and the GitHub repository; prepared and
+validated G19's 10 test conversations; completed the seed-13 and seed-42 evaluations of M0+A2 and
+M3+A2, collecting and uploading their results and traces.
 \end{itemize}
 
 \appendix
