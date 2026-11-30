@@ -14,7 +14,7 @@ Any Google account can run this; every copy picks up secret-test runs that nobod
 
 cell1 = """# ---- settings ----------------------------------------------------------------------------
 WORKER   = "hassan1"          # <-- CHANGE: a different name on every account (zaid1, saud1, ...)
-PARALLEL = 1                  # one run at a time is fastest on a free Colab machine (2 CPU cores)
+PARALLEL = 2                  # one run per CPU core (free Colab machines have 2)
 GIT_NAME, GIT_EMAIL = "Syed Muhammad Hassan", "syedmuhammadhassan884@gmail.com"
 ADAPTER_PATH = "SyedMuhammadHassan/qanoonarena-G19-A2"
 REPO_URL = "https://github.com/Zaid2004fast/QanoonArena-Assignment3.git"
