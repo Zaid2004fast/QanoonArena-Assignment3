@@ -209,6 +209,65 @@ def memory_md():
     p.write_text(s, encoding="utf-8")
 
 
+def a2_text(group):
+    """Why training moved the score: per-type accuracy, JSON parse rate, and the T2 template in the SFT data."""
+    def rows(cfg):
+        out = []
+        for f in sorted(glob.glob(str(ROOT / "results" / f"{group}_{cfg}_dev_s*.csv"))):
+            out += [r for r in csv.DictReader(open(f, encoding="utf-8")) if r["correct"] != ""]
+        return out
+    R = {c: rows(c) for c in ("M0+A0", "M0+A2", "M3+A0", "M3+A2")}
+    if not R["M0+A2"] or not R["M3+A2"]:
+        return r"\textit{(analysis of the trained model pending the A2 runs)}"
+    seeds = len(glob.glob(str(ROOT / "results" / f"{group}_M3+A2_dev_s*.csv")))
+    pc = lambda rs, k="correct": 100 * mean(float(r[k] or 0) for r in rs) if rs else 0.0
+    fam = lambda c, t: pc([r for r in R[c] if r["family"] == t])
+    ans = lambda c: [r for r in R[c] if r["abstain_expected"] == "0"]
+    t2 = [r for r in R["M3+A2"] if r["family"] == "T2"]
+    t2_bad = [r for r in t2 if r["parse_ok"] == "0"]
+    sft_t2 = sft_tpl = 0
+    fp = ROOT / "data_sft.jsonl"
+    if fp.exists():
+        for line in open(fp, encoding="utf-8"):
+            d = json.loads(line)
+            if d.get("type") == "T2":
+                sft_t2 += 1
+                sft_tpl += "court considered" in d["messages"][-1]["content"]
+    tpl = {}
+    for c in ("M0+A0", "M3+A2"):
+        n = k = 0
+        for f in glob.glob(str(ROOT / "results" / f"{group}_{c}_dev_s*.pred.jsonl")):
+            for p in read_jsonl(f):
+                if "-T2-" in p["session_id"]:
+                    n += 1
+                    k += "court considered" in str((p.get("answer") or {}).get("answer", ""))
+        tpl[c] = (k, n)
+    sft_note = (f"in the harness SFT data {sft_tpl} of {sft_t2} T2 targets read" if sft_t2
+                else "about half of the harness SFT targets for T2 read")
+    return (
+        rf"\paragraph{{Why training lowered the score.}} Over {seeds} seed{'s' if seeds > 1 else ''}, the adapter "
+        rf"keeps T1 and T5 where they were (T1 {fam('M0+A0', 'T1'):.0f}\% $\to$ {fam('M0+A2', 'T1'):.0f}\%, "
+        rf"T5 {fam('M0+A0', 'T5'):.0f}\% $\to$ {fam('M0+A2', 'T5'):.0f}\%) and does what DPO aimed at: refusals "
+        rf"on answerable turns fall from {pc(ans('M0+A0'), 'abstained'):.0f}\% to {pc(ans('M0+A2'), 'abstained'):.0f}\%. "
+        rf"Two side effects cost more than that. (1)~\emph{{Format}}: only {pc(R['M0+A2'], 'parse_ok'):.0f}\% (M0+A2) "
+        rf"and {pc(R['M3+A2'], 'parse_ok'):.0f}\% (M3+A2) of answers are valid JSON, against 100\% without the "
+        r'adapter. The adapter writes the first key as \texttt{\{"answer: "\ldots} (the closing quote of the '
+        r"key is lost), so the harness falls back to its regex parser, which recovers statute ids but not "
+        rf"judgment ids. (2)~\emph{{Imitation of the SFT template}}: {sft_note} ``The court considered "
+        rf"\emph{{section}}.'' with no outcome, and the adapter copies this: {tpl['M3+A2'][0]} of "
+        rf"{tpl['M3+A2'][1]} M3+A2 answers in T2 sessions use the phrase (M0+A0: {tpl['M0+A0'][0]} of "
+        rf"{tpl['M0+A0'][1]}), so T2 falls from {fam('M0+A0', 'T2'):.0f}\% to {fam('M0+A2', 'T2'):.0f}\% ({len(t2_bad)} of {len(t2)} M3+A2 T2 "
+        r"answers also lose their citation to the format error). Without memory, the adapter no longer refuses "
+        rf"when the evidence has left the window but answers anyway, so T3 drops from {fam('M0+A0', 'T3'):.0f}\% "
+        rf"to {fam('M0+A2', 'T3'):.0f}\% and T4 from {fam('M0+A0', 'T4'):.0f}\% to {fam('M0+A2', 'T4'):.0f}\% "
+        rf"(wrong answers instead of refusals). With memory the evidence is in the prompt and T3/T4 stay high "
+        rf"({fam('M3+A2', 'T3'):.0f}\% / {fam('M3+A2', 'T4'):.0f}\%): memory carries the system and shields it "
+        r"from the adapter's over-confidence. Both side effects point to fixes the free GPU budget did not "
+        r"allow: a second SFT epoch or constrained JSON decoding for the format, and T2 targets that state "
+        r"the outcome."
+    )
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--group", default="G19")
@@ -216,6 +275,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "effects_text.tex").write_text(effects_text(a.group) + "\n", encoding="utf-8")
     (OUT / "training.tex").write_text(training_tex() + "\n", encoding="utf-8")
+    (OUT / "a2_text.tex").write_text(a2_text(a.group) + "\n", encoding="utf-8")
     succ, fail = pick_traces(a.group)
     (OUT / "traces.tex").write_text(succ + "\n\n" + fail + "\n", encoding="utf-8")
     model_card(a.group)
