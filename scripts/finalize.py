@@ -88,7 +88,7 @@ def build():
 
 
 def push(msg):
-    sh("git add -A results report ERRORS.csv MODEL_CARD.md MEMORY.md")
+    sh("git add -A results report ERRORS.csv MODEL_CARD.md MEMORY.md DEVIATIONS.md")
     sh("git add -f submission/*.jsonl.gz submission/parts")
     rc, _ = sh(["git", "commit", "-q", "-m", msg])
     if rc == 0:
@@ -115,6 +115,7 @@ def main():
     built_for = None
     while True:
         sh("git pull -q --rebase origin main")
+        sh([PY, "scripts/assemble_shards.py"])     # secret-test runs done in 4 shards (scripts/test_worker.py)
         have, missing = status()
         print(time.strftime("%H:%M"), f"{len(have)}/{len(WANT)} runs complete; missing: {missing}", flush=True)
         late = time.strftime("%H:%M") >= a.deadline
