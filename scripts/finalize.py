@@ -66,6 +66,21 @@ def build():
     bundles += sorted(glob.glob("submission/parts/*.jsonl.gz"))    # secret-test runs (scripts/test_worker.py)
     if bundles:
         sh([PY, "scripts/import_traces.py", *bundles])
+    # keep only the traces of the runs whose results are submitted (a re-run of the same version and
+    # seed, e.g. Zaid's seed-42 practice runs, replaces the earlier run's results and traces)
+    keep = set()
+    for f in glob.glob("results/*.json") + glob.glob("results/shards/*.json"):
+        try:
+            m = json.loads(Path(f).read_text())
+        except Exception:
+            continue
+        keep.update([m.get("run_id")] + m.get("assembled_from", []))
+    for t in glob.glob("traces/*.jsonl"):
+        rid = Path(t).name[:-6]
+        stem = rid.rsplit("_", 1)[0]
+        if rid not in keep and (Path("results") / f"{stem}.json").exists():
+            print("dropping traces of a replaced run:", rid, flush=True)
+            os.remove(t)
     for group in (G, f"{G}abl256", f"{G}ablnolaw"):
         sh([PY, "-m", "harness.trace_export", "--group", group])
     # 3. error labels (proposed by rules, spot-checked; see report)
