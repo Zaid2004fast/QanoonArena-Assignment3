@@ -59,8 +59,8 @@ the model learned to prefer the gold answer over the hard negatives.
 
 **Known failure cases of the trained model (from ERRORS.csv):**
 
-- `M0+A2` seed 13, `DEV-T1-0002` turn 1: **E8**/E5: reply was not valid JSON; cited ['TPA-70'] which does not support the answer
-- `M0+A2` seed 13, `DEV-T2-0030` turn 1: **E8**: reply was not valid JSON
-- `M0+A2` seed 13, `DEV-T2-0031` turn 1: **E1**: right document, but the retrieved chunks lack the answer ['allowed']
-- `M0+A2` seed 13, `DEV-T2-0033` turn 1: **E1**: right document, but the retrieved chunks lack the answer ['302']
+- `M0+A2` seed 13, `DEV-T2-0034` turn 1: **E1**: right document, but the retrieved chunks lack the answer ['dismissed']
+- `M0+A2` seed 13, `DEV-T3-0042` turn 5: **E1**: right document, but the retrieved chunks lack the answer ['338E']
+- `M0+A2` seed 13, `DEV-T3-0045` turn 4: **E3**: fact from turn(s) [1] not in the prompt; gold ['PPC-145'] not retrieved
+- `M0+A2` seed 13, `DEV-T3-0060` turn 5: **E1**: right document, but the retrieved chunks lack the answer ['107']
 <!-- results:end -->
