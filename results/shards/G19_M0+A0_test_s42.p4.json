@@ -1,0 +1,19 @@
+{
+  "run_id": "G19_M0+A0_test_s42_20261203-050732",
+  "group_id": "G19",
+  "config": "M0+A0",
+  "memory": "M0",
+  "adapter": "A0",
+  "seed": 42,
+  "split": "test",
+  "config_hash": "f1c935f7080e",
+  "adapter_hash": "none",
+  "backend": "hf",
+  "prompt_hash": "20043fdea53f",
+  "corpus_hash": "6e449a2a1669",
+  "n_sessions": 94,
+  "wall_clock_s": 5002.3,
+  "python": "3.13.16",
+  "summary": {},
+  "warning": ""
+}
