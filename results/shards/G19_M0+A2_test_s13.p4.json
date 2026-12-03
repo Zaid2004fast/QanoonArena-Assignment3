@@ -1,0 +1,19 @@
+{
+  "run_id": "G19_M0+A2_test_s13_20261203-030109",
+  "group_id": "G19",
+  "config": "M0+A2",
+  "memory": "M0",
+  "adapter": "A2",
+  "seed": 13,
+  "split": "test",
+  "config_hash": "f1c935f7080e",
+  "adapter_hash": "SyedMuhammadHassan/qanoonarena-G19-A2",
+  "backend": "hf",
+  "prompt_hash": "20043fdea53f",
+  "corpus_hash": "6e449a2a1669",
+  "n_sessions": 94,
+  "wall_clock_s": 5239.2,
+  "python": "3.13.16",
+  "summary": {},
+  "warning": ""
+}
